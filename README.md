@@ -80,6 +80,10 @@ The jobs, names and prices are made up. The voices are computer voices. `public/
 
 ## License
 
-The code is under the [MIT license](LICENSE). Use it wherever you like. The speech model is
-[Moonshine](https://huggingface.co/onnx-community/moonshine-base-ONNX) (MIT). Your browser fetches it from Hugging Face,
-and it isn't part of this repository. The typeface is [Mona Sans](https://github.com/github/mona-sans) (OFL).
+The code in this repository, stages 1 and 2, is under the [MIT license](LICENSE). Use it wherever you like. The later stages
+come with the newsletter, and their code has terms of its own: use it in your own apps, also in ones you sell, but please
+don't publish it, or sell it as a template, a kit or a course.
+
+The speech model is [Moonshine](https://huggingface.co/onnx-community/moonshine-base-ONNX) (MIT). Your browser fetches it
+from Hugging Face, and it isn't part of this repository. The typeface is
+[Mona Sans](https://github.com/github/mona-sans) (OFL).

@@ -33,6 +33,8 @@ export async function listen(ear: Ear, hear: Hear, show: (words: string) => void
       open = '';
       from += cut;
       read = 0;
+      // The next reading shows the rest. When there is no rest, these were the last words.
+      if (!spoken(sound, cut)) show(settled);
     } else if (more && (last || sound.length - read >= RATE)) {
       open = withoutStutter(await hear(sound));
       if (last) return words();

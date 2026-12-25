@@ -9,14 +9,14 @@ const voice = (seconds: number) =>
 const silence = (seconds: number) => new Float32Array(seconds * RATE);
 const join = (...parts: Float32Array[]) => Float32Array.from(parts.flatMap((part) => [...part]));
 
-/** An ear that has heard one more second every time somebody asks, and closes at the end of the sound. */
-function pretend(whole: Float32Array): Ear {
+/** An ear that has heard one more second every time somebody asks, or more of them, and closes at the end of the sound. */
+function pretend(whole: Float32Array, seconds = 1): Ear {
   let heard = 0;
   let close = () => {};
   const closed = new Promise<void>((resolve) => (close = resolve));
   return {
     sound(from) {
-      heard = Math.min(whole.length, heard + RATE);
+      heard = Math.min(whole.length, heard + seconds * RATE);
       if (heard === whole.length) close();
       return whole.slice(from, heard);
     },
@@ -48,6 +48,20 @@ test('words show up while the person is still talking', async () => {
   const last = await listen(pretend(voice(6)), hear, (words) => shown.push(words));
   assert.ok(shown.length >= 2, shown.join(', '));
   assert.equal(last, '6 seconds');
+});
+
+test('on a slow computer the last words show up too, before the second press', async () => {
+  // So slow that the sound is longer than 16 seconds when the second reading starts. The voice is over by then.
+  const shown: string[] = [];
+  const hear = async (sound: Float32Array) => `${sound.length / RATE} seconds`;
+  const last = await listen(pretend(join(voice(13), silence(14)), 9), hear, (words) => shown.push(words));
+  assert.equal(shown.at(-1), last);
+
+  // And in a long job they never jump back.
+  const lengths: number[] = [];
+  const row = async (sound: Float32Array) => 'x'.repeat(sound.length / RATE);
+  await listen(pretend(voice(40)), row, (words) => lengths.push(words.length));
+  assert.deepEqual(lengths, lengths.toSorted((a, b) => a - b));
 });
 
 test('a stutter of the speech model is not shown', async () => {

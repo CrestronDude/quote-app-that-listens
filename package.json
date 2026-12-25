@@ -1,0 +1,35 @@
+{
+  "name": "quote-app",
+  "version": "0.1.0",
+  "description": "Say a job out loud and get a priced quote. Built in ten stages, and this is the free part.",
+  "license": "MIT",
+  "homepage": "https://crestrondude.github.io/portfolio/learn/quote-app/",
+  "repository": "github:CrestronDude/quote-app-that-listens",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:page": "node --test --test-concurrency=1 \"test/page/*.test.ts\""
+  },
+  "dependencies": {
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@huggingface/transformers": "^4.3.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

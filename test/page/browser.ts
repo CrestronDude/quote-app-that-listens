@@ -13,12 +13,15 @@ export const recording = (name: string) => path.join(home, `public/samples/${nam
 
 export type App = { address: string; stop: () => Promise<void> };
 
+/** The tests answer with the recorded answers. An empty setting is stronger than the one in your .env.local. */
+const NO_MODEL = { MODEL: '', MODEL_URL: '', ANTHROPIC_API_KEY: '' };
+
 /** Always on the same port. A browser keeps the speech model for one address only, and the port is part of it. */
 export async function startApp(settings: Record<string, string> = {}): Promise<App> {
   const next = path.join(home, 'node_modules/next/dist/bin/next');
   const app = spawn(process.execPath, [next, 'dev', '--port', '3210'], {
     cwd: home,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', ...settings },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', ...NO_MODEL, ...settings },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const address = await new Promise<string>((resolve, reject) => {
@@ -77,6 +80,12 @@ export async function inBrowser(wish: Wish, work: (page: Page, context: BrowserC
   } finally {
     await context.close();
   }
+}
+
+/** Opens the app and waits until React has taken over the page. A press before that is lost, on a slow computer. */
+export async function open(page: Page, { address }: App) {
+  await page.goto(address);
+  await page.waitForFunction(() => Object.keys(document.querySelector('.big')!).some((key) => key.startsWith('__react')));
 }
 
 /** Waits until the speech model is loaded. The first run of these tests has to fetch it, 67 MB. */

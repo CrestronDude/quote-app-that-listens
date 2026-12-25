@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { awake, cutTheInternet, inBrowser, recording, startApp, type App } from './browser.ts';
+import { awake, cutTheInternet, inBrowser, open, recording, startApp, type App } from './browser.ts';
 
 let app: App;
 before(async () => {
@@ -15,7 +15,7 @@ const numbers = (text: string) =>
     (found) => NUMBERS[found as keyof typeof NUMBERS] ?? Number(found),
   );
 
-test('a voice says a job into the microphone, and the words appear', async (t) => {
+test('a voice says a job into the microphone, the words appear, and they become a quote', async (t) => {
   await inBrowser({ microphone: recording('deck') }, async (page, context) => {
     // A slow start must not cost the first word.
     await page.addInitScript(() => {
@@ -25,10 +25,10 @@ test('a voice says a job into the microphone, and the words appear', async (t) =
         return load.call(this, address);
       };
     });
-    await page.goto(app.address);
+    await open(page, app);
     await awake(page);
     const calls: string[] = [];
-    context.on('request', (request) => calls.push(`${request.method()} ${request.url()}`));
+    context.on('request', (request) => calls.push(`${request.method()} ${request.url()} ${request.postData() ?? ''}`));
 
     await page.getByRole('button', { name: 'Start listening' }).click();
     const heard = (word: string) =>
@@ -48,15 +48,17 @@ test('a voice says a job into the microphone, and the words appear', async (t) =
     assert.deepEqual(numbers(all), [10, 12, 12, 16, 4]);
     assert.ok(early.length < all.length, 'the words come while the voice is still talking');
     assert.doesNotMatch(early, /(\b\w+ \w+\b)\W+\1\W+\1/, 'the model repeats itself');
-    assert.match(await page.getByRole('status').innerText(), /You said: This one is for Dana/);
-    // Nothing but the little file that taps the microphone was asked for, and that came from this computer.
-    assert.deepEqual(calls.filter((call) => !call.startsWith(`GET ${app.address}/`)), []);
+    assert.match(await page.locator('.ear [role=status]').innerText(), /You said: This one is for Dana/);
+    assert.equal(await page.locator('.sheet[data-state="done"] li').count(), 4);
+    // The words went to the app, and nothing else. The sound never leaves the browser.
+    const sent = `POST ${app.address}/api/quote ${JSON.stringify({ words: all })}`;
+    assert.deepEqual(calls.filter((call) => !call.startsWith(`GET ${app.address}/`)), [sent]);
   });
 });
 
 test('a sample job needs no microphone, and after the first visit no internet', async (t) => {
   await inBrowser({}, async (page, context) => {
-    await page.goto(app.address);
+    await open(page, app);
     await awake(page);
     await cutTheInternet(context);
     await page.reload();
@@ -72,18 +74,19 @@ test('a sample job needs no microphone, and after the first visit no internet', 
   });
 });
 
-test('no permission or no microphone: the page says what to do, and typing works', async () => {
-  for (const [refused, sentence] of [
-    [true, /microphone is blocked for this page\. Allow it/],
-    [false, /There is no microphone\. Plug one in/],
+test('no permission, no microphone or no secure page: the page says what to do, and typing works', async () => {
+  for (const [why, sentence] of [
+    ['refused', /microphone is blocked for this page\. Allow it/],
+    ['missing', /There is no microphone\. Plug one in/],
+    ['not secure', /listens only on localhost or on a page with https/],
   ] as const) {
-    await inBrowser({ refused }, async (page) => {
-      if (!refused) {
-        await page.addInitScript(() => {
-          navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotFoundError'));
-        });
-      }
-      await page.goto(app.address);
+    await inBrowser({ refused: why === 'refused' }, async (page) => {
+      await page.addInitScript((why) => {
+        if (why === 'not secure') Object.defineProperty(window, 'isSecureContext', { value: false });
+        if (why !== 'missing') return;
+        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', 'NotFoundError'));
+      }, why);
+      await open(page, app);
       // With the keyboard: the big button is the first thing the tab key reaches.
       await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
@@ -98,12 +101,12 @@ test('no permission or no microphone: the page says what to do, and typing works
 test('a new visitor without the internet is told what is missing, and can press again', async () => {
   await inBrowser({ fresh: true }, async (page, context) => {
     await cutTheInternet(context);
-    await page.goto(app.address);
+    await open(page, app);
     await page.getByRole('button', { name: 'Basement' }).click();
     assert.match(await page.locator('.trouble').innerText(), /speech model did not load.*internet.*type the job/i);
     // The same when the page itself lost the connection and the worker cannot even start.
     await page.route(/worker/, (route) => route.abort());
-    await page.reload();
+    await open(page, app);
     await page.getByRole('button', { name: 'Basement' }).click();
     assert.match(await page.locator('.trouble').innerText(), /speech model did not load/i);
     assert.ok(await page.getByRole('button', { name: 'Start listening' }).isEnabled());
@@ -112,7 +115,14 @@ test('a new visitor without the internet is told what is missing, and can press 
 
 test('nothing is cut off on a small phone, and the button is where the thumb is', async () => {
   await inBrowser({ width: 360, height: 640 }, async (page) => {
-    await page.goto(app.address);
+    await open(page, app);
+    // On the empty sheet the gray amount stands below the sentence, and not on top of it.
+    const [sentence, amount] = await page.locator('.blank').evaluate((blank) => {
+      const text = document.createRange();
+      text.selectNode(blank.firstChild!);
+      return [text.getBoundingClientRect().bottom, blank.querySelector('p')!.getBoundingClientRect().top];
+    });
+    assert.ok(sentence <= amount, `${sentence} and ${amount}`);
     await page.getByRole('textbox', { name: 'The job in words' }).fill('Replace twelve windows in the old schoolhouse');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
     const button = await page.getByRole('button', { name: 'Start listening' }).boundingBox();

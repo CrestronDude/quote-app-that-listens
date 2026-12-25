@@ -4,8 +4,8 @@ import '@fontsource-variable/mona-sans/wdth.css';
 import './look.css';
 
 export const metadata: Metadata = {
-  title: 'Say the job',
-  description: 'Say what the job is and read it a moment later. The words are made on your own computer.',
+  title: 'Say the job, get the quote',
+  description: 'Say what the job is, and it becomes a quote. The model writes the lines, and code does the sums.',
 };
 
 export const viewport: Viewport = { themeColor: '#0E1211' };

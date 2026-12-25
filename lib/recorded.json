@@ -1,0 +1,43 @@
+{
+  "model": "claude-haiku-5-5",
+  "jobs": [
+    {
+      "words": "This one is for Dana. Take out the old deck, 10 by 12 feet and haul it away. Then build a cedar deck, 12 by 16 feet, with railing along the front and both short sides and four steps.",
+      "answer": {
+        "customer": "Dana",
+        "lines": [
+          { "stage": "Tear out", "what": "Remove and haul away old deck", "ask": null, "sum": "10 * 12", "unit": "sq ft" },
+          { "stage": "Build", "what": "Cedar deck", "ask": null, "sum": "12 * 16", "unit": "sq ft" },
+          { "stage": "Build", "what": "Deck railing", "ask": null, "sum": "16 + 2 * 12", "unit": "ft" },
+          { "stage": "Build", "what": "Deck steps", "ask": null, "sum": "4", "unit": "each" }
+        ]
+      }
+    },
+    {
+      "words": "Bathroom for Marcus, the floor is eight by ten feet. Take up the old tile and put down porcelain, New toilet, New vanity, paint the walls. They are eight feet high, two coats.",
+      "answer": {
+        "customer": "Marcus",
+        "lines": [
+          { "stage": "Tear out", "what": "Remove old floor tile", "ask": null, "sum": "8 * 10", "unit": "sq ft" },
+          { "stage": "Finish", "what": "Porcelain tile floor", "ask": null, "sum": "8 * 10", "unit": "sq ft" },
+          { "stage": "Finish", "what": "New toilet", "ask": null, "sum": "1", "unit": "each" },
+          { "stage": "Finish", "what": "New vanity", "ask": null, "sum": "1", "unit": "each" },
+          { "stage": "Finish", "what": "Paint walls", "ask": null, "sum": "2 * (8 + 10) * 8", "unit": "sq ft" }
+        ]
+      }
+    },
+    {
+      "words": "For priya, the basement, frame one wall, 20 feet long and 8 feet high, with drywall on both sides, two doors, six pot lights and vinyl plank on the floor, 20 by 14.",
+      "answer": {
+        "customer": "Priya",
+        "lines": [
+          { "stage": "Build", "what": "Frame wall", "ask": null, "sum": "20 * 8", "unit": "sq ft" },
+          { "stage": "Pipes and wires", "what": "Install pot lights", "ask": null, "sum": "6", "unit": "each" },
+          { "stage": "Finish", "what": "Drywall both sides", "ask": null, "sum": "2 * 20 * 8", "unit": "sq ft" },
+          { "stage": "Finish", "what": "Install doors", "ask": null, "sum": "2", "unit": "each" },
+          { "stage": "Finish", "what": "Vinyl plank floor", "ask": null, "sum": "20 * 14", "unit": "sq ft" }
+        ]
+      }
+    }
+  ]
+}

@@ -10,7 +10,10 @@ import { Icon } from './Icon.tsx';
 const NO_MODEL = 'The speech model did not load. Check the internet connection and press again. You can type the job too.';
 const NOTHING = 'I heard nothing. Check that the microphone is on, then press again.';
 
-export function Ear() {
+type Props = { writing: boolean; refused: string; onJob: (words: string) => void };
+
+/** Turns a voice into words and hands them on. Refused is the reason why the last words did not become a quote. */
+export function Ear({ writing, refused, onJob }: Props) {
   const [state, setState] = useState<'idle' | 'listening' | 'finishing'>('idle');
   const [words, setWords] = useState('');
   const [said, setSaid] = useState('');
@@ -51,8 +54,8 @@ export function Ear() {
       localStorage.setItem('ear', 'here');
       setModel('awake');
       setWords(all);
-      setSaid(all);
-      if (!all) setTrouble(NOTHING);
+      if (all) hand(all);
+      else setTrouble(NOTHING);
     } catch {
       ear.current.close();
       setTrouble(NO_MODEL);
@@ -60,7 +63,14 @@ export function Ear() {
     setState('idle');
   }
 
-  const busy = state !== 'idle';
+  function hand(words: string) {
+    setTrouble('');
+    setSaid(words);
+    onJob(words);
+  }
+
+  const busy = state !== 'idle' || writing;
+  const problem = trouble || refused;
   const fetching = fetched.loaded < fetched.total;
   return (
     <section className="ear" aria-label="Say the job" data-model={model}>
@@ -68,7 +78,7 @@ export function Ear() {
         <button
           className="big"
           data-state={state}
-          disabled={state === 'finishing'}
+          disabled={state === 'finishing' || writing}
           aria-label={state === 'listening' ? 'Stop listening' : 'Start listening'}
           onClick={() => (state === 'listening' ? ear.current?.close() : start(openMicrophone))}
         >
@@ -80,8 +90,9 @@ export function Ear() {
         <p className="hint">
           {state === 'listening' && 'Listening. Press when you are done.'}
           {state === 'finishing' && 'Reading the last words.'}
-          {state === 'idle' && model === 'waking' && 'The ear is waking up. You can talk already.'}
-          {state === 'idle' && model !== 'waking' && (words ? 'Press to say it again.' : 'Press and say the job.')}
+          {state === 'idle' && writing && 'Writing the quote.'}
+          {!busy && model === 'waking' && 'The ear is waking up. You can talk already.'}
+          {!busy && model !== 'waking' && (words ? 'Press to say it again.' : 'Press and say the job.')}
         </p>
       </div>
 
@@ -100,10 +111,15 @@ export function Ear() {
             onChange={(event) => setWords(event.target.value)}
           />
         )}
-        {trouble && (
+        {problem && !busy && (
           <p className="trouble" role="alert">
-            {trouble}
+            {problem}
           </p>
+        )}
+        {words.trim() && !busy && (words !== said || refused) && (
+          <button className="pill" onClick={() => hand(words)}>
+            {words === said ? 'Try again' : 'Write the quote'}
+          </button>
         )}
         <p className="unseen" role="status">
           {state === 'listening' ? 'Listening' : said && `You said: ${said}`}

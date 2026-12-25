@@ -13,7 +13,6 @@ export type Ear = {
 };
 
 export async function openMicrophone(): Promise<Ear> {
-  if (!navigator.mediaDevices) throw new DOMException('No secure page', 'SecurityError');
   const context = await prepare();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch((error) => {
     void context.close();
@@ -39,6 +38,7 @@ export async function playRecording(address: string): Promise<Ear> {
 
 /** Has everything ready before the sound begins. Loaded after it, the tap misses the first word. */
 async function prepare(): Promise<AudioContext> {
+  if (!isSecureContext) throw new DOMException('No secure page', 'SecurityError');
   const context = new AudioContext();
   await context.audioWorklet.addModule('/tap.js');
   return context;
@@ -125,7 +125,7 @@ const SENTENCES: Record<string, string> = {
   NotAllowedError: 'The microphone is blocked for this page. Allow it next to the address, then press again.',
   NotFoundError: 'There is no microphone. Plug one in and press again, or type the job.',
   NotReadableError: 'Another program is using the microphone. Close it and press again, or type the job.',
-  SecurityError: 'A browser opens the microphone only on localhost or on a page with https. You can type the job.',
+  SecurityError: 'A browser listens only on localhost or on a page with https. You can type the job.',
 };
 
 /** What went wrong, for a person. */

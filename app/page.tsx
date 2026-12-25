@@ -1,4 +1,4 @@
-import { Ear } from '../ui/Ear.tsx';
+import { Desk } from '../ui/Desk.tsx';
 
 export default function Page() {
   return (
@@ -7,7 +7,7 @@ export default function Page() {
         <strong>Your Company</strong>
         <span>The sound stays on this device</span>
       </header>
-      <Ear />
+      <Desk />
     </main>
   );
 }

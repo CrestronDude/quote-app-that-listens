@@ -16,6 +16,7 @@
 
 html {
   background: var(--night);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -142,7 +143,7 @@ button:disabled {
   fill: currentColor;
 }
 
-.big[data-state='finishing'] .disc {
+.big:disabled .disc {
   filter: saturate(0.4) brightness(0.75);
 }
 
@@ -343,6 +344,259 @@ textarea.words:focus-visible {
   opacity: 0.45;
 }
 
+.pill {
+  padding: 0.75rem 1.625rem;
+  border-radius: 99px;
+  color: var(--night);
+  background: var(--snow);
+  font-weight: 620;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.pill:hover {
+  transform: translateY(-2px);
+}
+
+/* The quote on paper */
+
+.paper {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.875rem;
+  padding: 0 clamp(1rem, 4vw, 3.25rem) 1.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.sheet {
+  --gray: #6b6f68;
+  --line: rgb(29 33 31 / 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 28px;
+  color: #1d211f;
+  background: #f7f4ec;
+  box-shadow:
+    0 2px 0 rgb(255 255 255 / 0.5) inset,
+    0 40px 90px rgb(0 0 0 / 0.5),
+    0 8px 24px rgb(0 0 0 / 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet :focus-visible {
+  outline-color: #1d211f;
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+.sheet header {
+  color: var(--gray);
+}
+
+.sheet header p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.sheet header strong {
+  color: #1d211f;
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-stretch: 115%;
+  line-height: 1.2;
+}
+
+
+.blank {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding-top: 1rem;
+  color: #9a9c93;
+  font-size: 1.125rem;
+}
+
+.blank i {
+  height: 1.125rem;
+  border-radius: 99px;
+  background: rgb(29 33 31 / 0.09);
+  animation: wait 1.4s ease-in-out infinite alternate;
+}
+
+.blank p {
+  margin-top: auto;
+  text-align: right;
+  opacity: 0.35;
+}
+
+.blank i:nth-child(even) {
+  animation-delay: 0.35s;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.lines {
+  flex: 1;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.125rem 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+  animation: arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 0.12s + 0.1s);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.lines h3 {
+  grid-column: 1 / -1;
+  padding-bottom: 0.25rem;
+  color: var(--gray);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.lines b {
+  font-size: 1.0625rem;
+  font-weight: 640;
+}
+
+.cost {
+  font-size: 1.0625rem;
+  font-weight: 560;
+}
+
+.sheet em {
+  color: var(--gray);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.how {
+  grid-column: 1 / -1;
+  color: var(--gray);
+  font-size: 0.875rem;
+}
+
+.how q {
+  margin-right: 0.5rem;
+  color: #1d211f;
+  quotes: none;
+}
+
+.how input {
+  margin: 0 0.125rem;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  border-bottom: 1px dashed rgb(29 33 31 / 0.35);
+  color: #1d211f;
+  background: none;
+  font: inherit;
+  field-sizing: content;
+}
+
+.how input::placeholder {
+  color: #8d9087;
+}
+
+.sums {
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 1.125rem;
+  border-top: 2px solid #1d211f;
+}
+
+.sums div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--gray);
+}
+
+.sums dd {
+  margin: 0;
+}
+
+.sums select {
+  border: 0;
+  border-bottom: 1px dashed rgb(29 33 31 / 0.35);
+  color: inherit;
+  background: none;
+  font: inherit;
+  field-sizing: content;
+  cursor: pointer;
+}
+
+.sums option {
+  color: #1d211f;
+  background: #f7f4ec;
+}
+
+.sums .total {
+  padding-top: 0.5rem;
+  color: #1d211f;
+  font-weight: 640;
+}
+
+.total small {
+  display: block;
+  color: var(--gray);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.large {
+  font-size: clamp(2.25rem, 1rem + 4.2vw, 4.25rem);
+  font-weight: 760;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.by {
+  min-height: 1.5rem;
+  color: var(--mist);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* Wide screens: the ear on the left, the paper on the right */
+
+@media (min-width: 64rem) {
+  .desk {
+    grid-template-columns: 1fr minmax(30rem, 45%);
+  }
+
+  .paper {
+    grid-area: 1 / 2 / span 2;
+    padding: 1.75rem 2rem 1rem 0;
+  }
+
+  .fetching {
+    top: 3.75rem;
+  }
+}
+
 /* Phones: words on top, the button at the bottom, where the thumb is */
 
 @media (max-width: 47.99rem) {
@@ -403,6 +657,7 @@ textarea.words:focus-visible {
   *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 
   /* The rings stand still and only get brighter with the voice. */

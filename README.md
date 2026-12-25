@@ -1,4 +1,4 @@
-<a href="https://crestrondude.substack.com/p/speech-to-text-in-the-browser"><img src="docs/stage-1.webp" width="1280" alt="Large 3D letters say: it hears you. Behind them two screens show the app, with its round orange button and the words it heard."></a>
+<a href="https://crestrondude.github.io/portfolio/learn/quote-app/"><img src="docs/stage-2.webp" width="1280" alt="Large 3D letters say: it writes the quote. Behind them two screens show the app, with the words it heard and a finished quote on white paper."></a>
 
 # Quote app that listens
 
@@ -8,13 +8,13 @@ takes payments. This repository holds the free stages, with all of their code an
 | Stage | What the app can do after it | Lesson |
 |---|---|---|
 | **1. It hears you** | You talk, and the words appear while you talk. Speech to text runs in the browser, with no API key and no server | [Read, watch or listen](https://crestrondude.substack.com/p/speech-to-text-in-the-browser) |
-| **2. It writes the quote, and code does the sums** | A model turns the words into lines, and code works out every quantity, the total and the tax | 28 December 2026 |
+| **2. It writes the quote, and code does the sums** | A model turns the words into lines, and code works out every quantity, the total and the tax | [Read, watch or listen](https://crestrondude.substack.com/p/voice-to-quote-structured-outputs) (from 28 December 2026) |
 
 Stages 3 to 10 come with a [paid subscription to the newsletter](https://crestrondude.substack.com/subscribe), one a week:
 your own price list, an exam for the model, changes by voice, sign-in and a database, PDF and email, signature and
 deposit, subscriptions, and the launch. [All ten with their dates](https://crestrondude.github.io/portfolio/learn/quote-app/).
 
-Every stage has a tag, so `git checkout stage-1` gives you exactly the code of its lesson.
+Every stage has a tag, so `git checkout stage-1` or `git checkout stage-2` gives you exactly the code of its lesson.
 
 ## Run it
 
@@ -25,12 +25,26 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, press the round button and say a job. Or press one of the three samples, and a computer
-voice says it for you.
+Open http://localhost:3000 and press one of the three samples. A computer voice says a job, and it becomes a quote. Fill
+in the prices, and the total counts along. A line without a price says so.
 
-No key, no account. The first press fetches the speech model (67 MB from huggingface.co) and the program that runs it
-(5.5 MB from cdn.jsdelivr.net). The browser keeps both, and from then on the ear works without the internet. Your voice
-is turned into words on your own computer. It is sent nowhere.
+The first press fetches the speech model (67 MB from huggingface.co) and the program that runs it (5.5 MB from
+cdn.jsdelivr.net). The browser keeps both. Your voice is turned into words on your own computer and is sent nowhere.
+
+## Connect a model for your own jobs
+
+Without a model the app answers with recorded answers, and only for its samples. For everything else, copy
+`.env.example` to `.env.local`, fill in one of these and start the app again:
+
+- **Claude:** `ANTHROPIC_API_KEY=` and your key from https://platform.claude.com. The app then uses `claude-haiku-5-5`,
+  the cheapest one. `MODEL=claude-sonnet-5-6` answers faster and costs more.
+- **Claude without a key in a file:** sign in with
+  [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) and set only `MODEL=`.
+- **Ollama or another provider:** `MODEL_URL=http://localhost:11434/v1` and `MODEL=` with the name of the model.
+
+The words of the job then go to that model. The sound still does not.
+
+**This app has no login yet.** Whoever can open the page can use your key, so keep it on your own computer for now.
 
 ## Commands
 
@@ -42,20 +56,27 @@ is turned into words on your own computer. It is sent nowhere.
 | `npm run typecheck` | Checks the types |
 | `npm run build`, then `npm start` | Builds the app for real use and starts it |
 
-The page tests use the Chrome on your computer. For Edge set `BROWSER=msedge`. Set `WATCH=1` to see the window.
+The page tests start the app themselves, so stop `npm run dev` first. They use the Chrome on your computer. For Edge set
+`BROWSER=msedge`. Set `WATCH=1` to see the window. No test asks a real model, so none of them costs anything.
 
 ## What is where
 
 | File | What |
 |---|---|
-| `lib/ears.ts` | The microphone, and what its sound has to look like |
-| `public/tap.js` | Takes the sound out of the browser's sound thread |
+| `lib/ears.ts`, `public/tap.js` | The microphone, and what its sound has to look like |
 | `lib/listen.ts` | Reads the sound again and again while you talk |
-| `lib/hearing.ts` | Talks to the speech model |
-| `lib/hearing.worker.ts` | The speech model itself, in a worker |
-| `ui/Ear.tsx` | The button, the rings and the words |
+| `lib/hearing.ts`, `lib/hearing.worker.ts` | The speech model, in a worker |
+| `lib/ask.ts` | What the model is asked, and the check of its answer |
+| `lib/schema.ts` | The form of the answer. The same schema goes to the model and checks what comes back |
+| `lib/models.ts` | Picks the model: `claude.ts`, `compatible.ts` or `recorded.ts` |
+| `lib/sums.ts` | Works out `12 * 16` |
+| `lib/money.ts` | Whole cents, rounding and sales tax |
+| `lib/quote.ts` | The quote and all its totals |
+| `app/api/quote/route.ts` | Words in, lines out |
+| `ui/` | The ear, the sheet of paper, and the desk that holds both |
 
-The jobs and names are made up. The voices are computer voices.
+The jobs, names and prices are made up. The voices are computer voices. `public/samples` has two more recordings,
+`haggle.wav` and `change.wav`, for stages 3 and 5.
 
 ## License
 
